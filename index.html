@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produk & AI Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0088cc;
+            --secondary-color: #e5f6ff;
+            --dark-color: #182533;
+            --light-color: #ffffff;
+            --border-color: #e1e1e1;
+            --success-color: #25d366;
+            --danger-color: #dc3545;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 300px;
+            background-color: var(--light-color);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .menu-item:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .menu-item.active {
+            background-color: var(--secondary-color);
+            border-right: 3px solid var(--primary-color);
+        }
+
+        .menu-item i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        /* Auth Buttons */
+        .auth-buttons {
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .auth-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sign-in {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .sign-in:hover {
+            background-color: rgba(0, 136, 204, 0.1);
+        }
+
+        .sign-up {
+            background-color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            color: var(--light-color);
+        }
+
+        .sign-up:hover {
+            background-color: #006699;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--light-color);
+        }
+
+        /* Products Section */
+        .products-section {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background-color: var(--light-color);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 180px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 15px;
+        }
+
+        .product-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .product-price {
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .product-description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .product-actions {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--light-color);
+        }
+
+        .btn-primary:hover {
+            background-color: #006699;
+        }
+
+        /* Chat Section */
+        .chat-section {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #e5e5e5;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            max-width: 70%;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 7px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .incoming {
+            align-self: flex-start;
+            background-color: var(--light-color);
+            border-bottom-left-radius: 0;
+        }
+
+        .outgoing {
+            align-self: flex-end;
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            border-bottom-right-radius: 0;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 5px;
+            display: block;
+            text-align: right;
+        }
+
+        .message-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 5px;
+            margin-top: 5px;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background-color: var(--light-color);
+            border-top: 1px solid var(--border-color);
+            align-items: center;
+        }
+
+        .input-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background-color: #f1f1f1;
+            border-radius: 20px;
+            padding: 5px 15px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-btn {
+            border: none;
+            background: none;
+            color: #666;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .send-btn {
+            border: none;
+            background: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* API Key Modal */
+        .modal {
+            display: none;
+            position: fixed;top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--light-color);
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            color: var(--dark-color);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .api-key-form {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Login Modal */
+        .auth-modal {
+            padding: 20px;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .auth-buttons {
+                display: flex;
+                padding: 10px;
+            }
+
+            .products-section {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            .product-image {
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Menu</h2>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-item active" id="products-menu">
+                    <i class="fas fa-box-open"></i>
+                    <span>Produk Kami</span>
+                </div>
+                <div class="menu-item" id="chat-menu">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Assistant</span>
+                </div>
+                <div class="menu-item" id="api-key-menu">
+                    <i class="fas fa-key"></i>
+                    <span>Atur API Key</span>
+                </div>
+            </div>
+            <div class="auth-buttons">
+                <button class="auth-btn sign-in" id="sign-in-btn">Masuk</button>
+                <button class="auth-btn sign-up" id="sign-up-btn">Daftar</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Products Section -->
+            <div class="products-section" id="products">
+                <!-- Product 1 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/a868e429-cbe3-4c45-8411-4d97f123bf0f.png" alt="Smartphone terbaru dengan layar OLED 6.7 inci, warna hitam, tampak depan dengan layar menyala menampilkan wallpaper abstrak">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Smartphone Pro Max</h3>
+                        <p class="product-price">Rp 8.999.000</p><p class="product-description">Smartphone flagship dengan kamera profesional dan baterai tahan lama.</p>
+                        <div class="product-actions">
+                            <button class="btn btn-primary">Beli Sekarang</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 2 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/46a72150-a4eb-4cdf-9a8f-98c91755f980.png" alt="Laptop premium tipis berwarna silver dengan layar 14 inci, keyboard backlit, ditempatkan di atas meja kayu">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Laptop Ultrabook</h3>
+                        <p class="product-price">Rp 12.500.000</p>
+                        <p class="product-description">Laptop ringan dengan performa tinggi untuk produktivitas maksimal.</p>
+                        <div class="product-actions">
+                            <button class="btn btn-primary">Beli Sekarang</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 3 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/93676837-8b6c-46a6-9584-da262e7fe3b2.png" alt="Smartwatch hitam dengan strap karet, tampil di layar utama yang menunjukkan detak jantung dan langkah harian">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Smartwatch Health</h3>
+                        <p class="product-price">Rp 3.250.000</p>
+                        <p class="product-description">Pantau kesehatan dan aktivitas Anda sepanjang hari.</p>
+                        <div class="product-actions">
+                            <button class="btn btn-primary">Beli Sekarang</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 4 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/2b0968e3-6102-4fc0-9204-2f8939a3ae6c.png" alt="Headphone nirkabel hitam dengan ear cup besar dan struktur kokoh, diletakkan di atas permukaan putih">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Headphone Pro</h3>
+                        <p class="product-price">Rp 2.750.000</p>
+                        <p class="product-description">Pengalaman mendengarkan dengan kualitas audio tinggi.</p>
+                        <div class="product-actions">
+                            <button class="btn btn-primary">Beli Sekarang</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 5 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/65840ba0-44c9-48f7-8482-4007436d5d74.png" alt="Kamera mirrorless hitam dengan lensa panjang dipasang, diletakkan di atas tripod dengan latar studio">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Kamera Profesional</h3>
+                        <p class="product-price">Rp 15.999.000</p>
+                        <p class="product-description">Hasilkan foto dan video berkualitas profesional.</p>
+                        <div class="product-actions">
+                            <button class="btn btn-primary">Beli Sekarang</button>
+                        </div></div>
+                </div>
+
+                <!-- Product 6 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/72bc950f-66fd-4f67-8eac-aad3bad2469e.png" alt="Drone putih dengan 4 baling-baling terbentang, melayang di atas medan berbatu dengan pemandangan gunung di latar belakang">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Drone 4K</h3>
+                        <p class="product-price">Rp 6.500.000</p>
+                        <p class="product-description">Rekam momen dari sudut pandang udara yang menakjubkan.</p>
+                        <div class="product-actions">
+                            <button class="btn btn-primary">Beli Sekarang</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Section -->
+            <div class="chat-section" id="chat">
+                <div class="chat-header">
+                    <h2>AI Assistant</h2>
+                </div>
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message incoming">
+                        <p>Halo! Saya AI Assistant. Saya bisa membantu Anda dengan pertanyaan apa pun tentang produk kami. Silahkan tanyakan sesuatu!</p>
+                        <span class="message-time">12:00</span>
+                    </div>
+                </div>
+                <div class="chat-input">
+                    <div class="input-container">
+                        <button class="file-btn" id="file-btn" title="Attach Image">
+                            <i class="fas fa-image"></i>
+                        </button>
+                        <input type="file" id="file-input" class="file-input" accept="image/*">
+                        <input type="text" id="message-input" placeholder="Ketik pesan Anda..." autocomplete="off">
+                        <button class="send-btn" id="send-btn" title="Send Message">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Key Modal -->
+    <div class="modal" id="api-key-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Atur API Key Groq</h3>
+                <button class="close-btn" onclick="closeApiKeyModal()">&times;</button>
+            </div>
+            <div class="api-key-form">
+                <div class="form-group">
+                    <label for="api-key-input">API Key Groq Cloud</label>
+                    <input type="text" id="api-key-input" placeholder="Masukkan API Key Anda">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn" onclick="closeApiKeyModal()">Batal</button>
+                <button class="btn btn-primary" onclick="saveApiKey()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Masuk ke Akun Anda</h3>
+                <button class="close-btn" onclick="closeLoginModal()">&times;</button>
+            </div>
+            <div class="auth-modal">
+                <div class="form-group">
+                    <label for="email-input">Email</label>
+                    <input type="email" id="email-input" placeholder="Masukkan email Anda">
+                </div>
+                <div class="form-group">
+                    <label for="password-input">Password</label>
+                    <input type="password" id="password-input" placeholder="Masukkan password Anda">
+                </div>
+                <div class="form-group"><button class="btn btn-primary" style="width: 100%;" onclick="login()">Masuk</button>
+                </div>
+                <p style="text-align: center; margin-top: 10px;">
+                    Belum punya akun? <a href="#" onclick="switchToRegister()">Daftar disini</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="register-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Daftar Akun Baru</h3>
+                <button class="close-btn" onclick="closeRegisterModal()">&times;</button>
+            </div>
+            <div class="auth-modal">
+                <div class="form-group">
+                    <label for="reg-name-input">Nama Lengkap</label>
+                    <input type="text" id="reg-name-input" placeholder="Masukkan nama lengkap Anda">
+                </div>
+                <div class="form-group">
+                    <label for="reg-email-input">Email</label>
+                    <input type="email" id="reg-email-input" placeholder="Masukkan email Anda">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password-input">Password</label>
+                    <input type="password" id="reg-password-input" placeholder="Masukkan password Anda">
+                </div>
+                <div class="form-group">
+                    <label for="reg-confirm-password-input">Konfirmasi Password</label>
+                    <input type="password" id="reg-confirm-password-input" placeholder="Masukkan password kembali">
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-primary" style="width: 100%;" onclick="register()">Daftar</button>
+                </div>
+                <p style="text-align: center; margin-top: 10px;">
+                    Sudah punya akun? <a href="#" onclick="switchToLogin()">Masuk disini</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Show selected section
+        function showSection(sectionId) {
+            // Update active menu
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Hide all sections
+            document.getElementById('products').style.display = 'none';
+            document.getElementById('chat').style.display = 'none';
+
+            // Show selected section
+            if (sectionId === 'products') {
+                document.getElementById('products').style.display = 'grid';
+                document.getElementById('products-menu').classList.add('active');
+            } else if (sectionId === 'chat') {
+                document.getElementById('chat').style.display = 'flex';
+                document.getElementById('chat-menu').classList.add('active');
+            }
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set products as default view
+            showSection('products');
+
+            // Add event listeners for menu items
+            document.getElementById('products-menu').addEventListener('click', function() {
+                showSection('products');
+            });
+
+            document.getElementById('chat-menu').addEventListener('click', function() {
+                showSection('chat');
+            });
+
+            document.getElementById('api-key-menu').addEventListener('click', openApiKeyModal);
+
+            // Add event listeners for auth buttons
+            document.getElementById('sign-in-btn').addEventListener('click', openLoginModal);
+            document.getElementById('sign-up-btn').addEventListener('click', openRegisterModal);
+        });
+
+        // API Key Modal Functions
+        function openApiKeyModal() {
+            document.getElementById('api-key-modal').style.display = 'flex';
+            const savedApiKey = localStorage.getItem('groqApiKey');
+            if (savedApiKey) {document.getElementById('api-key-input').value = savedApiKey;
+            }
+        }
+
+        function closeApiKeyModal() {
+            document.getElementById('api-key-modal').style.display = 'none';
+        }
+
+        function saveApiKey() {
+            const apiKey = document.getElementById('api-key-input').value.trim();
+            if (apiKey) {
+                localStorage.setItem('groqApiKey', apiKey);
+                alert('API Key berhasil disimpan!');
+                closeApiKeyModal();
+            } else {
+                alert('Masukkan API Key yang valid!');
+            }
+        }
+
+        // Auth Modal Functions
+        function openLoginModal() {
+            document.getElementById('login-modal').style.display = 'flex';
+            document.getElementById('register-modal').style.display = 'none';
+        }
+
+        function closeLoginModal() {
+            document.getElementById('login-modal').style.display = 'none';
+        }
+
+        function openRegisterModal() {
+            document.getElementById('register-modal').style.display = 'flex';
+            document.getElementById('login-modal').style.display = 'none';
+        }
+
+        function closeRegisterModal() {
+            document.getElementById('register-modal').style.display = 'none';
+        }
+
+        function switchToRegister() {
+            closeLoginModal();
+            openRegisterModal();
+        }
+
+        function switchToLogin() {
+            closeRegisterModal();
+            openLoginModal();
+        }
+
+        function login() {
+            const email = document.getElementById('email-input').value.trim();
+            const password = document.getElementById('password-input').value.trim();
+            
+            if (email && password) {
+                alert('Login berhasil!');
+                closeLoginModal();
+            } else {
+                alert('Harap isi email dan password!');
+            }
+        }
+
+        function register() {
+            const name = document.getElementById('reg-name-input').value.trim();
+            const email = document.getElementById('reg-email-input').value.trim();
+            const password = document.getElementById('reg-password-input').value.trim();
+            const confirmPassword = document.getElementById('reg-confirm-password-input').value.trim();
+            
+            if (!name⠟⠺⠟⠟⠵⠵⠞⠞⠵⠞!password || !confirmPassword) {
+                alert('Harap isi semua field!');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('Password dan konfirmasi password tidak cocok!');
+                return;
+            }
+            
+            alert('Registrasi berhasil! Silakan login.');
+            closeRegisterModal();
+            openLoginModal();
+        }
+
+        // Chat Functions
+        document.addEventListener('DOMContentLoaded', function() {
+            const messageInput = document.getElementById('message-input');
+            const sendBtn = document.getElementById('send-btn');
+            const fileBtn = document.getElementById('file-btn');
+            const fileInput = document.getElementById('file-input');
+            const chatMessages = document.getElementById('chat-messages');
+
+            // Send message on Enter key
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            // Send message on button click
+            sendBtn.addEventListener('click', sendMessage);
+
+            // Open file dialog
+            fileBtn.addEventListener('click', function() {
+                fileInput.click();
+            });
+
+            // Handle file selection
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {const imageUrl = e.target.result;
+                            addMessage('outgoing', '', imageUrl);
+                            sendImageToAI(imageUrl);
+                            // Reset file input
+                            fileInput.value = '';
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        alert('Hanya file gambar yang didukung.');
+                    }
+                }
+            });
+
+            function sendMessage() {
+                const message = messageInput.value.trim();
+                if (message) {
+                    addMessage('outgoing', message);
+                    messageInput.value = '';
+
+                    // Simulate typing indicator
+                    const typingIndicator = document.createElement('div');
+                    typingIndicator.className = 'message incoming pulse';
+                    typingIndicator.innerHTML = '<i class="fas fa-ellipsis-h"></i>';
+                    chatMessages.appendChild(typingIndicator);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                    setTimeout(() => {
+                        chatMessages.removeChild(typingIndicator);
+                        getAIResponse(message);
+                    }, 1500);
+                }
+            }
+
+            function addMessage(type, text, imageUrl = '') {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = message ${type};
+                
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                if (imageUrl) {
+                    messageDiv.innerHTML = `
+                        <img src="${imageUrl}" class="message-image" alt="Gambar yang diunggah pengguna">
+                        <span class="message-time">${time}</span>
+                    `;
+                } else {
+                    messageDiv.innerHTML = `
+                        <p>${text}</p>
+                        <span class="message-time">${time}</span>
+                    `;
+                }
+                
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            async function getAIResponse(message) {
+                const apiKey = localStorage.getItem('groqApiKey');
+                if (!apiKey) {
+                    addMessage('incoming', 'Harap atur API Key Groq terlebih dahulu untuk menggunakan fitur chat AI.');
+                    return;
+                }
+
+                try {
+                    // Simulate API call
+                    setTimeout(() => {
+                        const responses = [
+                            "Produk smartphone kami memiliki garansi 2 tahun dengan layanan service center di seluruh Indonesia.",
+                            "Laptop Ultrabook kami menggunakan prosesor terbaru dengan daya tahan baterai hingga 14 jam.",
+                            "Smartwatch Health dilengkapi dengan sensor detak jantung dan pelacak aktivitas 24 jam."
+                        ];
+                        const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                        addMessage('incoming', randomResponse);
+                    }, 2000);
+                } catch (error) {
+                    addMessage('incoming', 'Maaf, terjadi kesalahan saat memproses permintaan Anda.');
+                }
+            }
+
+            function sendImageToAI(imageUrl) {
+                addMessage('incoming', 'Saya telah menerima gambar Anda. Sistem kami sedang menganalisis gambar tersebut...');
+                
+                setTimeout(() => {
+                    const responses = [
+                        "Berdasarkan gambar, produk ini tampaknya dalam kondisi baik.",
+                        "Saya mengenali produk ini sebagai salah satu item terbaru kami.",
+                        "Foto yang bagus! Produk ini sedang diskon 10% minggu ini."];
+                    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                    addMessage('incoming', randomResponse);
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
